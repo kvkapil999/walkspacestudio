@@ -8,7 +8,7 @@ const waUrl=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
 
 /* smooth scroll */
 let lenis=null;
-if(window.Lenis&&!still){lenis=new Lenis({lerp:.09,smoothWheel:true});const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);
+if(window.Lenis&&!still){lenis=new Lenis({lerp:.16,smoothWheel:true,wheelMultiplier:1.15,syncTouch:false});const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);
   document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href');if(id.length>1&&document.querySelector(id)){e.preventDefault();lenis.scrollTo(id,{offset:-70})}})}
 
 /* header */
@@ -143,9 +143,9 @@ const fit=(el,R,C)=>{const f=()=>{const w=el.clientWidth,h=el.clientHeight;R.set
 
 /* hero morph */
 if($('morph'))try{
-  const cv=$('morph'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+  const cv=$('morph'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
   const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(42,1,.1,400);S.background=new THREE.Color(0x0b0c0f);C.position.set(0,6,48);
-  const N=innerWidth<700?5000:8000;let sd=7;const rr=()=>(sd=sd*16807%2147483647)/2147483647;
+  const N=innerWidth<700?3500:6500;let sd=7;const rr=()=>(sd=sd*16807%2147483647)/2147483647;
   const city=new Float32Array(N*3),globe=new Float32Array(N*3),chat=new Float32Array(N*3),chart=new Float32Array(N*3);
   const blds=[[-9,-3,22,5,5],[-2,2,30,5.5,5.5],[6,-4,18,5,5],[12,3,25,4.5,4.5],[-15,4,13,4,4],[2,-9,11,6,4],[-6,9,15,4,4],[10,10,9,5,4]];
   const tot=blds.reduce((s,b)=>s+b[2]*(b[3]+b[4])*2+b[3]*b[4],0);let k=0;

@@ -68,7 +68,7 @@ img{max-width:100%;display:block}
 .crumb{font-size:14px;color:var(--mute-d);margin-bottom:20px}.crumb a{text-decoration:none}.crumb a:hover{color:#fff}
 
 /* home hero */
-.hero{position:relative;height:430vh;background:var(--ink);color:#fff}
+.hero{position:relative;height:250vh;background:var(--ink);color:#fff}
 .pin{position:sticky;top:0;height:100svh;overflow:hidden}
 #morph{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pin::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(11,12,15,.92),rgba(11,12,15,.35) 48%,transparent 70%)}
@@ -380,3 +380,5 @@ img{max-width:100%;display:block}
 .tctl button[data-a][aria-pressed=true]{background:#2fd08a;color:#06140d}
 .flats small{font-weight:500;opacity:.85}
 .flw{margin-top:12px;width:100%;justify-content:center;font-size:14px}
+
+@media(max-width:700px){.hero{height:200vh}}
