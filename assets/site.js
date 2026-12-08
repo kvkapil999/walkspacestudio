@@ -13,7 +13,8 @@ if(window.Lenis&&!still){lenis=new Lenis({lerp:.16,smoothWheel:true,wheelMultipl
 
 /* header */
 const hdr=$('hdr');
-const onS=()=>hdr.classList.toggle('solid',scrollY>40);addEventListener('scroll',onS,{passive:true});onS();
+const bgDark=y=>{const els=document.elementsFromPoint(innerWidth/2,y);for(const el of els){if(hdr.contains(el))continue;let n=el;while(n&&n!==document.documentElement){const c=getComputedStyle(n).backgroundColor,m=c.match(/[\d.]+/g);if(m&&(m.length<4||+m[3]>.5)){return (+m[0]*299+ +m[1]*587+ +m[2]*114)/1000<128}n=n.parentElement}break}return false};
+const onS=()=>{hdr.classList.toggle('solid',scrollY>40);hdr.classList.toggle('dk',bgDark(hdr.offsetHeight+2))};addEventListener('scroll',onS,{passive:true});onS();
 $('menuBtn').addEventListener('click',()=>{const o=$('mnav').classList.toggle('open');$('menuBtn').setAttribute('aria-expanded',o)});
 $('mnav').addEventListener('click',e=>{if(e.target.closest('a'))$('mnav').classList.remove('open')});
 

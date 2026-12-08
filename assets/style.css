@@ -46,6 +46,7 @@ img{max-width:100%;display:block}
 .hdr{position:fixed;inset:0 0 auto;z-index:40;transition:background .35s,color .35s,border-color .35s;border-bottom:1px solid transparent;color:#fff}
 .hdr.light{color:var(--ink)}
 .hdr.solid{background:rgba(242,240,235,.86);backdrop-filter:blur(14px);color:var(--ink);border-color:var(--line)}
+.hdr.solid.dk{background:rgba(11,12,15,.82);color:#fff;border-color:rgba(255,255,255,.08)}
 .hdr .wrap{display:flex;align-items:center;gap:18px;padding-block:14px;max-width:1440px}
 .brand{display:flex;align-items:center;gap:10px;font:800 20px Archivo,sans-serif;font-stretch:125%;letter-spacing:-.03em;text-decoration:none}
 .brand svg{width:34px;height:34px}
