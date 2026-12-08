@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive Plot Map for Sectors and Projects | Walkspace</title>
+<meta name="description" content="Interactive plot maps for sectors, townships and plotted projects: available, sold and on-hold plots in colour, filters by size and facing, and one-tap WhatsApp enquiries. Live demo.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://walkspacestudio.netlify.app/plot-map/">
+<meta name="theme-color" content="#0b0c0f">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Walkspace"><meta property="og:title" content="Interactive Plot Map for Sectors and Projects | Walkspace"><meta property="og:description" content="Interactive plot maps for sectors, townships and plotted projects: available, sold and on-hold plots in colour, filters by size and facing, and one-tap WhatsApp enquiries. Live demo."><meta property="og:url" content="https://walkspacestudio.netlify.app/plot-map/"><meta property="og:image" content="https://walkspacestudio.netlify.app/assets/kapil.jpg">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Walkspace", "url": "https://walkspacestudio.netlify.app/", "image": "https://walkspacestudio.netlify.app/assets/kapil.jpg", "telephone": "+91-8791697549", "founder": {"@type": "Person", "name": "Kapil Kumar Verma"}, "areaServed": "IN", "address": {"@type": "PostalAddress", "addressRegion": "Delhi NCR", "addressCountry": "IN"}, "description": "3D websites, 360° virtual tours, custom CRMs, WhatsApp AI chatbots and AI voice agents for businesses."}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why a custom CRM instead of a ready-made one?", "acceptedAnswer": {"@type": "Answer", "text": "Ready-made CRMs make you change how you work. A custom CRM follows your process, your fields and your team, and costs no per-user monthly fee."}}, {"@type": "Question", "name": "Can it import my existing Excel data?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. We import your existing contacts, leads and properties from Excel or Google Sheets."}}, {"@type": "Question", "name": "Can my employees see only their own leads?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each person sees only what is assigned to them, while managers and admins see everything."}}, {"@type": "Question", "name": "Does it work on mobile?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It works in the phone's browser, and an Android app can be added."}}, {"@type": "Question", "name": "Who owns the data?", "acceptedAnswer": {"@type": "Answer", "text": "You do. The CRM runs on your own account, and your data stays yours."}}]}</script>
+<style>
+  #pm {
+    --bg: #0b0c0f; --panel: #14161b; --panel2: #1b1e25; --line: #2a2e38; --text: #eef0f4; --muted: #9aa1ae;
+    --gold: #ff5b22; --avail: #22c55e; --sold: #ef4444; --hold: #f5b301; --road: #2b2f39; --park: #1f5f3a;
+  }
+  #pm .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 12px; }
+  #pm .chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 13px; cursor: pointer; user-select: none; }
+  #pm .chip.on { border-color: var(--gold); background: #2a2310; }
+  #pm .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  #pm select,#pm label.check { padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 13px; }
+  #pm label.check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  #pm .layout { display: grid; grid-template-columns: 1fr 320px; gap: 14px; align-items: start; }
+  #pm .mapwrap { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px; position: relative; }
+  #pm svg { width: 100%; height: auto; display: block; }
+  #pm .plot { cursor: pointer; stroke: #0b0c0f; stroke-width: 1.5; transition: opacity .15s, filter .15s; }
+  #pm .plot:hover { filter: brightness(1.18); }
+  #pm .plot.dim { opacity: .14; }
+  #pm .plot.sel { stroke: #ffffff; stroke-width: 3; }
+  #pm .plabel { font-size: 11px; font-weight: 700; fill: #0b0c0f; pointer-events: none; }
+  #pm .rlabel { font-size: 12px; fill: #8b92a0; letter-spacing: 2px; pointer-events: none; }
+  #pm .tip { position: absolute; pointer-events: none; background: #000; border: 1px solid var(--line); color: var(--text); font-size: 12px; padding: 6px 8px; border-radius: 8px; display: none; white-space: nowrap; }
+  #pm .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; position: sticky; top: 14px; }
+  #pm .card h2 { margin: 0 0 2px; font-size: 20px; }
+  #pm .status { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; margin: 6px 0 10px; }
+  #pm .rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; font-size: 13px; }
+  #pm .rows div span { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; }
+  #pm .price { font-size: 22px; font-weight: 800; margin: 12px 0 4px; }
+  #pm .btn { display: block; text-align: center; text-decoration: none; padding: 11px 14px; border-radius: 12px; font-weight: 700; font-size: 14px; margin-top: 10px; }
+  #pm .btn.wa { background: #22c55e; color: #04140a; }
+  #pm .btn.ghost { border: 1px solid var(--line); color: var(--text); }
+  #pm .empty { color: var(--muted); font-size: 14px; line-height: 1.5; }
+  #pm .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  #pm .counts div { background: var(--panel2); border-radius: 10px; padding: 8px; text-align: center; font-size: 12px; color: var(--muted); }
+  #pm .counts b { display: block; font-size: 18px; color: var(--text); }
+  #pm .note { margin-top: 14px; color: var(--muted); font-size: 12px; }
+  #pm .why { margin-top: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  #pm .why div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 14px; color: var(--muted); }
+  #pm .why b { display: block; color: var(--text); margin-bottom: 4px; }
+  #pm .cta { margin-top: 22px; text-align: center; }
+  #pm .cta a { display: inline-block; background: var(--gold); color: #1a1405; font-weight: 800; text-decoration: none; padding: 12px 20px; border-radius: 12px; }
+  #pm .swipe { display: none; color: var(--muted); font-size: 12px; margin: 2px 4px 6px; }
+  @media (max-width: 860px) {
+    #pm .layout { grid-template-columns: 1fr; }
+    #pm .mapwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    #pm .mapwrap svg { min-width: 760px; }
+    #pm .swipe { display: block; }
+    #pm .card { position: static; }
+    #pm .why { grid-template-columns: 1fr; }
+  }
+
+  #pm { background: var(--bg); color: var(--text); border-radius: 22px; padding: 18px; }
+  #pm a { color: inherit; }
+</style>
+</head>
+<body><header class="hdr" id="hdr"><div class="wrap">
+  <a class="brand" href="../index.html" aria-label="Walkspace home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#ff5b22"/><path d="M11.5 31V18.5a8.5 8.5 0 0 1 17 0V31" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M16 31l4-7 4 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Walkspace</a>
+  <nav aria-label="Main"><a href="../3d-websites/index.html">3D websites</a><a href="../virtual-tours/index.html">360° tours</a><a href="../ai-agents/index.html">AI agents</a><a href="../crm/index.html">CRM</a><a href="../work/index.html">Work</a><a href="../about/index.html">About</a></nav>
+  <a class="btn org" href="../contact/index.html">Free demo <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <button class="menu" id="menuBtn" aria-label="Open menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+<nav class="mnav" id="mnav" aria-label="Mobile"><a href="../3d-websites/index.html">3D websites</a><a href="../virtual-tours/index.html">360° tours</a><a href="../ai-agents/index.html">AI agents</a><a href="../crm/index.html">CRM</a><a href="../work/index.html">Work</a><a href="../about/index.html">About</a><a href="../contact/index.html">Get a free demo</a></nav>
+</header>
+<main><section class="phero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">Home</a> / Plot map</div>
+  <h1>See every plot in the sector. Tap one.</h1><p class="lead">An interactive plot map for sectors, townships and plotted projects. Buyers see what is available, sold or on hold, filter by size and facing, and enquire about the exact plot on WhatsApp.</p><div class="acts"><a class="btn org" href="../contact/index.html">Get a free demo <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn line" href="#demo">Try the live demo</a></div>
+</div></section>
+<section class="band" id="demo" style="padding-top:40px"><div class="wrap">
+  <div class="eyebrow">Live demo · Plot map</div>
+  <div id="pm">
+
+  <div class="bar" id="statusBar">
+    <span class="chip on" data-st="available"><i class="dot" style="background:var(--avail)"></i>Available <b id="cA"></b></span>
+    <span class="chip on" data-st="hold"><i class="dot" style="background:var(--hold)"></i>On hold <b id="cH"></b></span>
+    <span class="chip on" data-st="sold"><i class="dot" style="background:var(--sold)"></i>Sold <b id="cS"></b></span>
+  </div>
+  <div class="bar">
+    <select id="fSize" aria-label="Plot size">
+      <option value="">All sizes</option>
+      <option value="120">120 sq m</option>
+      <option value="162">162 sq m</option>
+      <option value="200">200 sq m</option>
+      <option value="300">300 sq m</option>
+    </select>
+    <select id="fFacing" aria-label="Facing">
+      <option value="">Any facing</option>
+      <option>North</option><option>South</option><option>East</option><option>West</option>
+    </select>
+    <label class="check"><input type="checkbox" id="fCorner" /> Corner only</label>
+    <label class="check"><input type="checkbox" id="fPark" /> Park-facing only</label>
+  </div>
+
+  <div class="layout">
+    <div class="mapwrap" id="mapwrap">
+      <div class="swipe">Swipe the map sideways to see the whole sector →</div>
+      <svg id="map" viewBox="0 0 1000 640" role="img" aria-label="Sector plot map"></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+    <aside class="card" id="card">
+      <div class="empty" id="empty">
+        <b style="color:var(--text)">Tap any plot</b> to see its size, facing, road width and price.<br /><br />
+        This is how buyers explore a sector from their phone, before a site visit.
+      </div>
+      <div id="detail" style="display:none"></div>
+      <div class="counts">
+        <div><b id="nShown">0</b>shown</div>
+        <div><b id="nAvail">0</b>available</div>
+        <div><b id="nFrom">-</b>from</div>
+      </div>
+      <div class="note">Linked to the CRM in a real project: when a plot is sold or put on hold, its colour changes here automatically.</div>
+    </aside>
+  </div>
+
+  <section class="why">
+    <div><b>Answers the first question</b>"Which plots are left, and where?" Buyers see it themselves, instead of waiting for photos of a paper map.</div>
+    <div><b>Always up to date</b>Connected to your CRM, so sold and on-hold plots change colour on their own. No outdated lists.</div>
+    <div><b>More serious enquiries</b>Every WhatsApp message names the exact plot, size and price the buyer is interested in.</div>
+  </section>
+</div>
+  <div class="acts" style="margin-top:22px"><a class="btn org" href="https://wa.me/918791697549?text=Hi%20Walkspace%2C%20I%20saw%20the%20plot%20map%20demo.%20I%20want%20one%20for%20my%20sector%20or%20project." target="_blank" rel="noopener">Get a plot map for your sector <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn line" href="../3d-websites/index.html">See the 3D tower explorer</a></div>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+  <div class="big">Let's build<br>something <span>customers</span><br>can walk through.</div>
+  <div class="fgrid">
+    <div><a class="brand" href="../index.html" style="color:#fff"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#ff5b22"/><path d="M11.5 31V18.5a8.5 8.5 0 0 1 17 0V31" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M16 31l4-7 4 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Walkspace</a><p style="margin-top:14px;max-width:40ch">Walkspace builds 3D websites, 360° virtual tours, custom CRMs, WhatsApp AI chatbots and AI voice agents that turn visitors into customers. Founded by Kapil Kumar Verma.</p></div>
+    <div><h4>Services</h4><ul><li><a href="../3d-websites/index.html">3D website development</a></li><li><a href="../plot-map/index.html">Interactive plot maps</a></li><li><a href="../virtual-tours/index.html">360° virtual tours</a></li><li><a href="../ai-agents/index.html">WhatsApp AI and voice agents</a></li><li><a href="../crm/index.html">Custom CRM development</a></li></ul></div>
+    <div><h4>Studio</h4><ul><li><a href="../work/index.html">Work and case study</a></li><li><a href="../about/index.html">About Kapil</a></li><li><a href="../contact/index.html">Free demo</a></li></ul></div>
+    <div><h4>Contact</h4><ul><li><a href="https://wa.me/918791697549" target="_blank" rel="noopener">WhatsApp +91 87916 97549</a></li><li><a href="tel:+918791697549">Call +91 87916 97549</a></li><li>Delhi NCR, India</li></ul></div>
+  </div>
+  <div class="copy"><span>© 2026 Walkspace. All rights reserved.</span><span>Demos on this site use sample data. <a href="../privacy/index.html" style="text-decoration:underline">Privacy</a></span></div>
+</div></footer>
+<a class="fab" href="https://wa.me/918791697549?text=Hi%20Walkspace%2C%20I%20would%20like%20a%20free%20demo." target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3Z"/></svg></a>
+<script src="../assets/lenis.min.js"></script><script src="../assets/site.js"></script>
+<script>
+(function () {
+  var WA = "918791697549";
+  var RATE = 52000; // sample rate per sq m
+  var plots = [];
+  // simple repeatable "random" so the sample looks the same on every visit
+  var seed = 7;
+  function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  function status() { var r = rnd(); return r < 0.55 ? "available" : r < 0.83 ? "sold" : "hold"; }
+
+  // Layout: rows of plots between roads, a central park, sample sector "Sector 21 (sample)"
+  // each row: block, y, height, count, size, facing, x start, x end, parkFacing
+  var rows = [
+    { b: "A", y: 70,  h: 70, n: 12, size: 120, facing: "North", x0: 40,  x1: 960, park: false, road: "45 m" },
+    { b: "A", y: 140, h: 70, n: 12, size: 120, facing: "South", x0: 40,  x1: 960, park: false, road: "12 m" },
+    { b: "B", y: 250, h: 80, n: 5,  size: 162, facing: "North", x0: 40,  x1: 380, park: false, road: "12 m" },
+    { b: "B", y: 330, h: 80, n: 5,  size: 162, facing: "South", x0: 40,  x1: 380, park: false, road: "18 m" },
+    { b: "C", y: 250, h: 80, n: 5,  size: 162, facing: "North", x0: 620, x1: 960, park: false, road: "12 m" },
+    { b: "C", y: 330, h: 80, n: 5,  size: 162, facing: "South", x0: 620, x1: 960, park: false, road: "18 m" },
+    { b: "D", y: 450, h: 85, n: 6,  size: 200, facing: "North", x0: 40,  x1: 960, park: true,  road: "18 m" },
+    { b: "E", y: 535, h: 85, n: 4,  size: 300, facing: "South", x0: 40,  x1: 960, park: false, road: "24 m" }
+  ];
+  var counter = {};
+  rows.forEach(function (r) {
+    var w = (r.x1 - r.x0) / r.n;
+    for (var i = 0; i < r.n; i++) {
+      counter[r.b] = (counter[r.b] || 0) + 1;
+      var corner = i === 0 || i === r.n - 1;
+      var no = r.b + "-" + String(counter[r.b]).padStart(2, "0");
+      var price = Math.round((r.size * RATE * (corner ? 1.1 : 1) * (r.park ? 1.05 : 1)) / 10000) * 10000;
+      plots.push({
+        no: no, size: r.size, facing: corner ? (i === 0 ? "West" : "East") + " + " + r.facing : r.facing,
+        mainFacing: corner ? (i === 0 ? "West" : "East") : r.facing,
+        rowFacing: r.facing, corner: corner, park: r.park, road: r.road, price: price, status: status(),
+        x: r.x0 + i * w + 2, y: r.y + 2, w: w - 4, h: r.h - 4
+      });
+    }
+  });
+
+  var COLORS = { available: "#22c55e", sold: "#ef4444", hold: "#f5b301" };
+  var LABEL = { available: "Available", sold: "Sold", hold: "On hold" };
+  var NS = "http://www.w3.org/2000/svg";
+  var svg = document.getElementById("map");
+  function el(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text) e.textContent = text;
+    return e;
+  }
+  function inr(n) {
+    if (n >= 10000000) return "₹" + (n / 10000000).toFixed(2).replace(/\.?0+$/, "") + " Cr";
+    return "₹" + (n / 100000).toFixed(1).replace(/\.0$/, "") + " Lakh";
+  }
+
+  // roads, park and labels
+  svg.appendChild(el("rect", { x: 0, y: 0, width: 1000, height: 640, rx: 10, fill: "#101217" }));
+  [[0, 20, 1000, 50, "MAIN ROAD · 45 M"], [0, 210, 1000, 40, "ROAD · 12 M"], [0, 410, 1000, 40, "ROAD · 18 M"]].forEach(function (r) {
+    svg.appendChild(el("rect", { x: r[0], y: r[1], width: r[2], height: r[3], fill: "#2b2f39" }));
+    svg.appendChild(el("text", { x: 500, y: r[1] + r[3] / 2 + 4, "text-anchor": "middle", class: "rlabel" }, r[4]));
+  });
+  svg.appendChild(el("rect", { x: 400, y: 250, width: 200, height: 160, rx: 12, fill: "#1f5f3a" }));
+  svg.appendChild(el("text", { x: 500, y: 335, "text-anchor": "middle", class: "rlabel", fill: "#bfe8cf" }, "PARK"));
+  svg.appendChild(el("rect", { x: 380, y: 250, width: 20, height: 160, fill: "#2b2f39" }));
+  svg.appendChild(el("rect", { x: 600, y: 250, width: 20, height: 160, fill: "#2b2f39" }));
+
+  var nodes = {};
+  plots.forEach(function (p) {
+    var g = el("g", {});
+    var r = el("rect", { x: p.x, y: p.y, width: p.w, height: p.h, rx: 4, fill: COLORS[p.status], class: "plot", tabindex: 0, "aria-label": "Plot " + p.no });
+    var t = el("text", { x: p.x + p.w / 2, y: p.y + p.h / 2 + 4, "text-anchor": "middle", class: "plabel" }, p.no);
+    g.appendChild(r); g.appendChild(t); svg.appendChild(g);
+    nodes[p.no] = r;
+    r.addEventListener("click", function () { select(p); });
+    r.addEventListener("keydown", function (e) { if (e.key === "Enter") select(p); });
+    r.addEventListener("mousemove", function (e) { showTip(e, p); });
+    r.addEventListener("mouseleave", hideTip);
+  });
+
+  var tip = document.getElementById("tip");
+  var wrap = document.getElementById("mapwrap");
+  function showTip(e, p) {
+    var b = wrap.getBoundingClientRect();
+    tip.textContent = p.no + " · " + p.size + " sq m · " + LABEL[p.status];
+    tip.style.display = "block";
+    tip.style.left = Math.min(e.clientX - b.left + 12, b.width - 180) + "px";
+    tip.style.top = e.clientY - b.top + 12 + "px";
+  }
+  function hideTip() { tip.style.display = "none"; }
+
+  var selected = null;
+  function select(p) {
+    if (selected) nodes[selected].classList.remove("sel");
+    selected = p.no;
+    nodes[p.no].classList.add("sel");
+    document.getElementById("empty").style.display = "none";
+    var msg = "Hi, I am interested in plot " + p.no + " (" + p.size + " sq m, " + p.facing + " facing" + (p.corner ? ", corner" : "") + (p.park ? ", park-facing" : "") + ") at " + inr(p.price) + ". Is it available?";
+    var html =
+      "<h2>Plot " + p.no + "</h2>" +
+      "<span class='status' style='background:" + COLORS[p.status] + ";color:#0b0c0f'>" + LABEL[p.status] + "</span>" +
+      "<div class='rows'>" +
+      "<div><span>Size</span>" + p.size + " sq m (" + Math.round(p.size * 1.196) + " gaj)</div>" +
+      "<div><span>Facing</span>" + p.facing + "</div>" +
+      "<div><span>Road</span>" + p.road + "</div>" +
+      "<div><span>Corner</span>" + (p.corner ? "Yes" : "No") + "</div>" +
+      "<div><span>Park-facing</span>" + (p.park ? "Yes" : "No") + "</div>" +
+      "<div><span>Sector</span>21 (sample)</div>" +
+      "</div>" +
+      "<div class='price'>" + inr(p.price) + "</div>" +
+      "<div style='color:var(--muted);font-size:12px'>" + (p.status === "sold" ? "Already sold. Ask about similar plots nearby." : "Sample price for this demo.") + "</div>" +
+      (p.status === "sold"
+        ? "<a class='btn ghost' target='_blank' rel='noopener' href='https://wa.me/" + WA + "?text=" + encodeURIComponent("Hi, plot " + p.no + " is sold. Do you have a similar " + p.size + " sq m plot available?") + "'>Ask for a similar plot</a>"
+        : "<a class='btn wa' target='_blank' rel='noopener' href='https://wa.me/" + WA + "?text=" + encodeURIComponent(msg) + "'>Enquire on WhatsApp</a>");
+    var d = document.getElementById("detail");
+    d.innerHTML = html;
+    d.style.display = "block";
+    if (window.innerWidth <= 860) document.getElementById("card").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // filters
+  var onStatus = { available: true, hold: true, sold: true };
+  Array.prototype.forEach.call(document.querySelectorAll("#statusBar .chip"), function (c) {
+    c.addEventListener("click", function () {
+      var s = c.getAttribute("data-st");
+      onStatus[s] = !onStatus[s];
+      c.classList.toggle("on", onStatus[s]);
+      apply();
+    });
+  });
+  ["fSize", "fFacing", "fCorner", "fPark"].forEach(function (id) { document.getElementById(id).addEventListener("change", apply); });
+
+  function apply() {
+    var size = document.getElementById("fSize").value;
+    var facing = document.getElementById("fFacing").value;
+    var corner = document.getElementById("fCorner").checked;
+    var park = document.getElementById("fPark").checked;
+    var shown = 0, avail = 0, from = Infinity;
+    plots.forEach(function (p) {
+      var ok = onStatus[p.status] &&
+        (!size || String(p.size) === size) &&
+        (!facing || p.facing.indexOf(facing) !== -1) &&
+        (!corner || p.corner) && (!park || p.park);
+      nodes[p.no].classList.toggle("dim", !ok);
+      if (ok) {
+        shown++;
+        if (p.status === "available") { avail++; from = Math.min(from, p.price); }
+      }
+    });
+    document.getElementById("nShown").textContent = shown;
+    document.getElementById("nAvail").textContent = avail;
+    document.getElementById("nFrom").textContent = from === Infinity ? "-" : inr(from);
+  }
+  var c = { available: 0, hold: 0, sold: 0 };
+  plots.forEach(function (p) { c[p.status]++; });
+  document.getElementById("cA").textContent = c.available;
+  document.getElementById("cH").textContent = c.hold;
+  document.getElementById("cS").textContent = c.sold;
+  apply();
+})();
+</script>
+</body>
+</html>
