@@ -27,7 +27,7 @@ if(still)rvs.forEach(r=>r.classList.add('in'));
 else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08,rootMargin:'0px 0px -6% 0px'});rvs.forEach(r=>io.observe(r));setTimeout(()=>rvs.forEach(r=>r.classList.add('in')),4000)}
 
 /* marquee */
-if($('track')){const mq=['3D websites','360° virtual tours','WhatsApp AI','AI voice agents','Custom CRM','Lead automation','Premium websites'];$('track').innerHTML=[...mq,...mq].map(t=>`<span>${t}</span>`).join('')}
+if($('track')){const mq=['Custom CRM','Lead management','Follow-ups','Site visits','Team control','WhatsApp inbox','AI calling','Mobile app','3D and 360° add-ons'];$('track').innerHTML=[...mq,...mq].map(t=>`<span>${t}</span>`).join('')}
 
 /* count-up */
 for(const b of document.querySelectorAll('[data-count]'))whenVisible(b,()=>{if(b.dataset.done)return;b.dataset.done=1;const n=+b.dataset.count,suf=b.dataset.suf||'',t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/1500);b.textContent=Math.round(n*(1-(1-p)**3)).toLocaleString('en-IN')+suf;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
@@ -131,7 +131,7 @@ if($('nodes')){
 }
 
 /* contact form: start on the service of the page the visitor is on */
-if($('w')){const pick={'crm':'Custom CRM','ai-agents':'WhatsApp AI chatbot','virtual-tours':'360° virtual tour','3d-websites':'3D website','plot-map':'Interactive plot map'}[location.pathname.split('/').filter(Boolean)[0]]||'Not sure, show me everything';
+if($('w')){const pick={'crm':'Custom CRM','ai-agents':'WhatsApp AI chatbot','virtual-tours':'360° virtual tour','3d-websites':'3D website','plot-map':'Interactive plot map'}[location.pathname.split('/').filter(Boolean)[0]]||(location.pathname.split('/').filter(Boolean).length?'Not sure, show me everything':'Custom CRM');
   for(const o of $('w').options)if(o.text===pick){$('w').value=o.value;break}}
 
 /* the WhatsApp button steps aside where the page already shows WhatsApp: the free demo box and the footer */
@@ -177,7 +177,7 @@ if($('morph'))try{
     chat.set([x*.9,y*.9,z],i*3)}
   const bars=[5,9,7,13,17,24];
   for(let i=0;i<N;i++){let x,y,z;if(rr()<.86){const b=Math.floor(rr()*6),h=bars[b];x=-17+b*6.6+(rr()-.5)*4.2;y=-13+rr()*h;z=(rr()-.5)*4.2;if(rr()<.3)y=-13+h}else{const s=rr();x=-19+s*38;y=-9+s*24+(rr()-.5)*.6;z=4}chart.set([x*.72,y*.72+2,z],i*3)}
-  const shapes=[city,globe,chat,chart],pos=new Float32Array(N*3);pos.set(city);
+  const shapes=[chart,chat,city,globe],pos=new Float32Array(N*3);pos.set(chart);
   const col=new Float32Array(N*3),co=lin(0xff5b22),cw=lin(0xfff1e8),cb=lin(0x4d6bff);
   for(let i=0;i<N;i++){const r=rr();const c=r<.55?co:r<.9?cw:cb;col.set([c.r,c.g,c.b],i*3)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
