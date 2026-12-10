@@ -8,13 +8,15 @@ const waUrl=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
 
 /* smooth scroll */
 let lenis=null;
-if(window.Lenis&&!still){lenis=new Lenis({lerp:.16,smoothWheel:true,wheelMultiplier:1.15,syncTouch:false});const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);
+const phone=matchMedia('(max-width:700px)').matches,touch=matchMedia('(pointer:coarse)').matches;
+if(window.Lenis&&!still&&!touch){lenis=new Lenis({lerp:.16,smoothWheel:true,wheelMultiplier:1.15,syncTouch:false});const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);
   document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href');if(id.length>1&&document.querySelector(id)){e.preventDefault();lenis.scrollTo(id,{offset:-70})}})}
 
 /* header */
 const hdr=$('hdr');
 const bgDark=y=>{const els=document.elementsFromPoint(innerWidth/2,y);for(const el of els){if(hdr.contains(el))continue;let n=el;while(n&&n!==document.documentElement){const c=getComputedStyle(n).backgroundColor,m=c.match(/[\d.]+/g);if(m&&(m.length<4||+m[3]>.5)){return (+m[0]*299+ +m[1]*587+ +m[2]*114)/1000<128}n=n.parentElement}break}return false};
-const onS=()=>{hdr.classList.toggle('solid',scrollY>40);hdr.classList.toggle('dk',bgDark(hdr.offsetHeight+2))};addEventListener('scroll',onS,{passive:true});onS();
+let hTick=false,hLast=-99;const hRun=()=>{hTick=false;hdr.classList.toggle('solid',scrollY>40);if(Math.abs(scrollY-hLast)<24&&hLast>=0)return;hLast=scrollY;hdr.classList.toggle('dk',bgDark(hdr.offsetHeight+2))};
+const onS=()=>{if(!hTick){hTick=true;requestAnimationFrame(hRun)}};addEventListener('scroll',onS,{passive:true});addEventListener('scrollend',()=>{hLast=-99;onS()});hRun();
 $('menuBtn').addEventListener('click',()=>{const o=$('mnav').classList.toggle('open');$('menuBtn').setAttribute('aria-expanded',o)});
 $('mnav').addEventListener('click',e=>{if(e.target.closest('a'))$('mnav').classList.remove('open')});
 
@@ -154,9 +156,9 @@ const fit=(el,R,C)=>{const f=()=>{const w=el.clientWidth,h=el.clientHeight;R.set
 
 /* hero morph */
 if($('morph'))try{
-  const cv=$('morph'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
+  const cv=$('morph'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});R.setPixelRatio(phone?1:Math.min(devicePixelRatio||1,1.25));
   const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(42,1,.1,400);S.background=new THREE.Color(0x0b0c0f);C.position.set(0,6,48);
-  const N=innerWidth<700?3500:6500;let sd=7;const rr=()=>(sd=sd*16807%2147483647)/2147483647;
+  const N=innerWidth<700?2000:6500;let sd=7;const rr=()=>(sd=sd*16807%2147483647)/2147483647;
   const city=new Float32Array(N*3),globe=new Float32Array(N*3),chat=new Float32Array(N*3),chart=new Float32Array(N*3);
   const blds=[[-9,-3,22,5,5],[-2,2,30,5.5,5.5],[6,-4,18,5,5],[12,3,25,4.5,4.5],[-15,4,13,4,4],[2,-9,11,6,4],[-6,9,15,4,4],[10,10,9,5,4]];
   const tot=blds.reduce((s,b)=>s+b[2]*(b[3]+b[4])*2+b[3]*b[4],0);let k=0;
@@ -187,10 +189,13 @@ if($('morph'))try{
   let mx=0,my=0,tx=0,ty=0;addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5},{passive:true});
   const caps=document.querySelectorAll('.cap'),prog=$('prog').children,hero=$('hero');let cur=-1,run=true,sm=0;const clock=new THREE.Clock();
   const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
-  const frame=()=>{requestAnimationFrame(frame);if(!run)return;const t=clock.getElapsedTime(),r=hero.getBoundingClientRect(),span=Math.max(1,hero.offsetHeight-innerHeight);
-    const target=Math.min(3,Math.max(0,-r.top/span*3.4));sm+=(target-sm)*.08;
-    const a=Math.min(2,Math.floor(sm)),f=ease(Math.min(1,Math.max(0,(sm-a-.15)/.7))),A=shapes[a],B=shapes[a+1];
-    const st=Math.round(sm);if(st!==cur){cur=st;caps.forEach((c,i)=>c.classList.toggle('on',i===st));[...prog].forEach((p,i)=>p.classList.toggle('on',i===st))}
+  let odd=false;
+  const frame=()=>{requestAnimationFrame(frame);if(!run)return;if(phone){odd=!odd;if(odd)return}const t=clock.getElapsedTime();let a,f,st;
+    if(phone){const ph=(t/4.5)%4;a=Math.floor(ph);const fr=ph-a;f=ease(Math.min(1,Math.max(0,(fr-.6)/.4)));st=fr>.8?(a+1)%4:a}
+    else{const r=hero.getBoundingClientRect(),span=Math.max(1,hero.offsetHeight-innerHeight);
+      const target=Math.min(3,Math.max(0,-r.top/span*3.4));sm+=(target-sm)*.08;
+      a=Math.min(2,Math.floor(sm));f=ease(Math.min(1,Math.max(0,(sm-a-.15)/.7)));st=Math.round(sm)}
+    const A=shapes[a],B=shapes[(a+1)%4];if(st!==cur){cur=st;caps.forEach((c,i)=>c.classList.toggle('on',i===st));[...prog].forEach((p,i)=>p.classList.toggle('on',i===st))}
     const wob=still?0:.18;
     for(let i=0;i<N*3;i+=3){pos[i]=A[i]+(B[i]-A[i])*f+Math.sin(t*1.3+i*.013)*wob;pos[i+1]=A[i+1]+(B[i+1]-A[i+1])*f+Math.cos(t+i*.007)*wob;pos[i+2]=A[i+2]+(B[i+2]-A[i+2])*f}
     g.attributes.position.needsUpdate=true;mx+=(tx-mx)*.05;my+=(ty-my)*.05;
@@ -277,8 +282,15 @@ if($('towerStage')&&THREE.OrbitControls)try{
   o3.scale.set(1,1,1);o3.rotation.set(0,0,0);
   inst(new THREE.CylinderGeometry(.12,.18,1.8,6),mTrunk,tk,true);inst(new THREE.IcosahedronGeometry(1.15,1),mLeaf,c1,true);inst(new THREE.IcosahedronGeometry(1.15,1),mLeaf2,c2,true);
   /* controls */
-  const O=new THREE.OrbitControls(C,R.domElement);O.enableZoom=false;O.enablePan=false;O.enableDamping=true;O.maxPolarAngle=1.38;O.minPolarAngle=.35;O.autoRotateSpeed=.55;
+  const O=new THREE.OrbitControls(C,R.domElement);R.domElement.style.touchAction='pan-y';O.enableZoom=false;O.enablePan=false;O.enableDamping=true;O.maxPolarAngle=1.38;O.minPolarAngle=.35;O.autoRotateSpeed=.55;
   O.addEventListener('start',()=>O.autoRotate=false);
+  /* phones: a sideways drag turns the towers, an up or down swipe scrolls the page (the 3D library would block scrolling) */
+  if(touch){let sx=0,sy=0,lx=0,dir=0;const yAx=new THREE.Vector3(0,1,0);
+    st.addEventListener('touchstart',e=>{e.stopPropagation();if(e.touches.length!==1)return;sx=lx=e.touches[0].clientX;sy=e.touches[0].clientY;dir=0},{capture:true,passive:true});
+    st.addEventListener('touchmove',e=>{e.stopPropagation();if(e.touches.length!==1||!O.enabled)return;const x=e.touches[0].clientX,y=e.touches[0].clientY;
+      if(!dir){if(Math.abs(x-sx)<6&&Math.abs(y-sy)<6)return;dir=Math.abs(x-sx)>Math.abs(y-sy)?1:2;if(dir===1)O.autoRotate=false}
+      if(dir!==1)return;const off=C.position.clone().sub(O.target).applyAxisAngle(yAx,-(x-lx)*2*Math.PI/st.clientHeight);lx=x;C.position.copy(O.target).add(off);O.update()},{capture:true,passive:true});
+    st.addEventListener('touchend',e=>e.stopPropagation(),{capture:true,passive:true})}
   const P1=new THREE.Vector3(small?74:60,small?50:38,small?86:68),T1=new THREE.Vector3(0,small?13:14,0),P0=new THREE.Vector3(150,120,40),T0=new THREE.Vector3(0,2,0);
   C.position.copy(still?P1:P0);O.target.copy(still?T1:T0);O.enabled=still;O.autoRotate=false;fit(st,R,C);
   /* ui */
