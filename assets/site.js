@@ -128,6 +128,16 @@ if($('nodes')){
   $('flowlist').innerHTML=steps.map((s,i)=>`<div><b>${i+1}</b><span><strong>${s[0]}</strong><br><span style="color:#a4a7ad">${s[1]}</span></span></div>`).join('');
 }
 
+/* contact form: start on the service of the page the visitor is on */
+if($('w')){const pick={'crm':'Custom CRM','ai-agents':'WhatsApp AI chatbot','virtual-tours':'360° virtual tour','3d-websites':'3D website','plot-map':'Interactive plot map'}[location.pathname.split('/').filter(Boolean)[0]]||'Not sure, show me everything';
+  for(const o of $('w').options)if(o.text===pick){$('w').value=o.value;break}}
+
+/* the WhatsApp button steps aside where the page already shows WhatsApp: the free demo box and the footer */
+{const fab=document.querySelector('.fab'),spots=[...document.querySelectorAll('.cta, footer')];
+  if(fab&&spots.length&&'IntersectionObserver' in window){const on=new Set();
+    const io=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?on.add(e.target):on.delete(e.target);fab.classList.toggle('away',on.size>0)},{rootMargin:'0px 0px -15% 0px'});
+    spots.forEach(x=>io.observe(x))}}
+
 /* contact form */
 if($('f')){
   $('f').addEventListener('submit',e=>{e.preventDefault();const n=$('n').value.trim();
